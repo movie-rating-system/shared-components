@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  consul-node1:
+    image: bitnami/consul:latest
+    container_name: consul-node1
+    environment:
+      - CONSUL_NODE_NAME=consul-node1
+      - CONSUL_BOOTSTRAP_EXPECT=3
+      - CONSUL_CLIENT_LAN_ADDRESS=0.0.0.0
+      - CONSUL_DISABLE_KEYRING_FILE=true
+      - CONSUL_DATACENTER=dc1
+      - CONSUL_DOMAIN=consul
+      - CONSUL_ENCRYPT_KEY=
+      - CONSUL_UI_CONFIG_ENABLED=true
+    ports:
+      - "8500:8500"
+      - "8600:8600"
+      - "8300:8300"
+      - "8301:8301"
+      - "8302:8302"
+    volumes:
+      - consul-node1_data:/bitnami
+    networks:
+      - consul-network
+    restart: unless-stopped
+
+  consul-node2:
+    image: bitnami/consul:latest
+    container_name: consul-node2
+    environment:
+      - CONSUL_NODE_NAME=consul-node2
+      - CONSUL_BOOTSTRAP_EXPECT=3
+      - CONSUL_CLIENT_LAN_ADDRESS=0.0.0.0
+      - CONSUL_DISABLE_KEYRING_FILE=true
+      - CONSUL_DATACENTER=dc1
+      - CONSUL_DOMAIN=consul
+      - CONSUL_ENCRYPT_KEY=
+      - CONSUL_RETRY_JOIN_ADDRESS=consul-node1
+      - CONSUL_UI_CONFIG_ENABLED=true
+    volumes:
+      - consul-node2_data:/bitnami
+    networks:
+      - consul-network
+    restart: unless-stopped
+    depends_on:
+      - consul-node1
+
+  consul-node3:
+    image: bitnami/consul:latest
+    container_name: consul-node3
+    environment:
+      - CONSUL_NODE_NAME=consul-node3
+      - CONSUL_BOOTSTRAP_EXPECT=3
+      - CONSUL_CLIENT_LAN_ADDRESS=0.0.0.0
+      - CONSUL_DISABLE_KEYRING_FILE=true
+      - CONSUL_DATACENTER=dc1
+      - CONSUL_DOMAIN=consul
+      - CONSUL_ENCRYPT_KEY=
+      - CONSUL_RETRY_JOIN_ADDRESS=consul-node1
+      - CONSUL_UI_CONFIG_ENABLED=true
+    volumes:
+      - consul-node3_data:/bitnami
+    networks:
+      - consul-network
+    restart: unless-stopped
+    depends_on:
+      - consul-node1
+
+volumes:
+  consul-node1_data:
+    driver: local
+  consul-node2_data:
+    driver: local
+  consul-node3_data:
+    driver: local
+
+networks:
+  consul-network:
+    driver: bridge
